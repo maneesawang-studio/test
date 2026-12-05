@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Deadline — Schedule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-more-vertical" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="icon-rotate-ccw" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3.05 13A9 9 0 1 0 5.64 5.64L3 8"/></symbol>
+    <symbol id="icon-pencil" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+  </svg>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-block">
+        <span class="eyebrow">DEADLINE.</span>
+        <span class="current-date" id="currentDate"></span>
+      </div>
+      <button class="icon-button" id="menuButton" aria-label="Open menu">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-menu"></use></svg>
+      </button>
+    </header>
+
+    <section class="toolbar" aria-label="Schedule controls">
+      <div class="primary-row">
+        <div class="tabs" role="tablist" aria-label="Task status">
+          <button class="tab active" data-status="active" role="tab" aria-selected="true">In progress</button>
+          <button class="tab" data-status="completed" role="tab" aria-selected="false">Completed</button>
+        </div>
+        <button class="add-button" id="addButton" aria-label="Add deadline">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg>
+        </button>
+      </div>
+      <div class="secondary-row">
+        <div class="search-tools">
+          <label class="search-box">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
+            <input id="searchInput" type="search" placeholder="Search for a schedule" aria-label="Search schedules">
+          </label>
+          <button class="icon-button calendar-button" id="dateButton" aria-label="Show monthly calendar" aria-pressed="false">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-calendar"></use></svg>
+          </button>
+        </div>
+        <div class="filters" role="group" aria-label="Due date filter">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="soon">(&le; 3 days)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="task-list" id="taskList" aria-live="polite"></section>
+    <section class="calendar-view" id="calendarView" aria-label="Monthly deadline calendar" hidden>
+      <header class="calendar-heading">
+        <div class="calendar-month-info">
+          <h1 id="calendarMonth" aria-live="polite"></h1>
+          <p id="calendarMonthSummary"></p>
+        </div>
+        <div class="calendar-month-controls">
+          <button class="calendar-nav" id="calendarPrevious" aria-label="Previous month">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-left"></use></svg>
+          </button>
+          <button class="calendar-nav" id="calendarNext" aria-label="Next month">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+        </div>
+      </header>
+      <div class="calendar-legend" aria-label="Deadline status">
+        <span><i class="calendar-marker"></i>In progress</span>
+        <span><i class="calendar-marker completed"></i>Completed</span>
+      </div>
+      <div class="calendar-weekdays" aria-hidden="true">
+        <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+      </div>
+      <div class="calendar-days" id="calendarDays"></div>
+      <section class="calendar-selected-tasks" aria-live="polite">
+        <h2 id="calendarSelectedDate"></h2>
+        <div class="calendar-tasks" id="calendarTasks"></div>
+      </section>
+    </section>
+  </main>
+
+  <template id="taskCardTemplate">
+    <article class="task-card" tabindex="0">
+      <button class="task-menu" data-menu aria-label="Task options">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-more-vertical"></use></svg>
+      </button>
+      <div class="task-indicator">
+        <div class="indicator-label"></div>
+        <div class="indicator-value"></div>
+      </div>
+      <h2 class="task-title"></h2>
+      <p class="task-description" hidden></p>
+      <div class="task-meta"></div>
+    </article>
+  </template>
+
+  <div class="overlay" id="formOverlay" aria-hidden="true">
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <div class="grabber"></div>
+      <div class="sheet-heading">
+        <h1 id="formTitle">New Deadline</h1>
+        <button class="icon-button close-button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+      <form class="form" id="taskForm">
+        <label class="field"><span>TASK NAME <span class="required">*</span></span><input id="taskName" name="title" required maxlength="100" placeholder="e.g., Submit Business Report"></label>
+        <label class="field"><span>SUBTITLE</span><input name="subtitle" maxlength="160" placeholder="Brief context or deliverable"></label>
+        <label class="field"><span>DUE DATE <span class="required">*</span></span><input name="date" type="date" required></label>
+        <label class="field"><span>DUE TIME</span><input name="time" type="time"></label>
+        <label class="field"><span>CATEGORY</span><input name="category" maxlength="50" placeholder="Work, Finance...."></label>
+        <label class="field"><span>NOTES</span><textarea name="notes" maxlength="600" placeholder="Optional details..."></textarea></label>
+        <div class="form-actions">
+          <button class="pill-button" type="button" data-close>Cancel</button>
+          <button class="pill-button primary" type="submit">Save</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="overlay" id="detailOverlay" aria-hidden="true"></div>
+  <template id="detailSheetTemplate">
+    <section class="sheet detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="grabber"></div>
+      <button class="icon-button close-button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+      </button>
+      <div id="detailContent">
+        <div class="detail-timing">
+          <p class="detail-status"></p>
+          <div class="detail-count"></div>
+        </div>
+        <h1 class="detail-title" id="detailTitle"></h1>
+        <p class="detail-description" hidden></p>
+        <div class="detail-rows"></div>
+        <div class="detail-note" hidden>
+          <span class="detail-label">NOTE</span>
+          <p></p>
+        </div>
+      </div>
+      <div class="detail-actions" id="detailActions" role="group" aria-label="Deadline actions">
+        <button class="pill-button primary" data-action="complete">
+          <svg class="icon" aria-hidden="true" focusable="false"><use data-action-icon href="#icon-check"></use></svg>
+          <span>Mark as Completed</span>
+        </button>
+        <div class="dual">
+          <button class="pill-button" data-action="edit">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pencil"></use></svg>
+            <span>Edit</span>
+          </button>
+          <button class="pill-button danger" data-action="delete">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trash"></use></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </template>
+  <template id="actionConfirmTemplate">
+    <section class="sheet confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDescription">
+      <div class="grabber"></div>
+      <button class="icon-button close-button" data-action="cancel-confirmation" aria-label="Close confirmation">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+      </button>
+      <h1 class="confirm-title" id="confirmTitle" data-confirm-heading></h1>
+      <p class="confirm-message" id="confirmDescription"><span data-confirm-prefix></span><strong data-confirm-title></strong><span data-confirm-suffix></span></p>
+      <p class="confirm-warning" data-confirm-warning></p>
+      <div class="confirm-actions">
+        <button class="pill-button" type="button" data-action="cancel-confirmation">Cancel</button>
+        <button class="pill-button primary" type="button" data-confirm-action>
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg>
+          <span></span>
+        </button>
+      </div>
+    </section>
+  </template>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
