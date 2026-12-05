@@ -276,6 +276,7 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
+      overscroll-behavior: contain;
       background: rgb(0 0 0 / 40%);
       backdrop-filter: blur(4px);
     }

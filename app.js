@@ -27,6 +27,9 @@ let selectedTaskId = null;
 let editTaskId = null;
 let calendarMonth = new Date(dateToday.getFullYear(), dateToday.getMonth(), 1);
 let selectedCalendarDate = DEMO_TODAY;
+let pageScrollLocked = false;
+let savedScrollY = 0;
+let sheetTouchStart = null;
 
 const taskList = document.getElementById('taskList');
 const calendarView = document.getElementById('calendarView');
@@ -247,6 +250,30 @@ function renderCalendar() {
   calendarTasks.replaceChildren(cards);
 }
 
+function lockPageScroll() {
+  if (pageScrollLocked) return;
+
+  pageScrollLocked = true;
+  savedScrollY = window.scrollY;
+  document.body.style.position = 'fixed';
+  document.body.style.top = '-' + savedScrollY + 'px';
+  document.body.style.left = '0';
+  document.body.style.width = document.documentElement.clientWidth + 'px';
+  document.body.style.overflow = 'hidden';
+}
+
+function unlockPageScroll() {
+  if (!pageScrollLocked) return;
+
+  pageScrollLocked = false;
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.left = '';
+  document.body.style.width = '';
+  document.body.style.overflow = '';
+  window.scrollTo(0, savedScrollY);
+}
+
 function setCalendarView(isOpen) {
   taskList.hidden = isOpen;
   calendarView.hidden = !isOpen;
@@ -259,7 +286,7 @@ function setCalendarView(isOpen) {
 function openOverlay(overlay) {
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
+  lockPageScroll();
 }
 
 function closeOverlays() {
@@ -267,8 +294,34 @@ function closeOverlays() {
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
   });
-  document.body.style.overflow = '';
+  sheetTouchStart = null;
+  unlockPageScroll();
   editTaskId = null;
+}
+
+function handleSheetTouchStart(event) {
+  if (!window.matchMedia('(max-width: 879px)').matches || event.touches.length !== 1) return;
+  const sheet = event.target.closest('.sheet');
+  if (!sheet) return;
+  const scrollContainer = event.target.closest('#detailContent') || sheet;
+  const touch = event.touches[0];
+  sheetTouchStart = {
+    x: touch.clientX,
+    y: touch.clientY,
+    scrollTop: scrollContainer.scrollTop
+  };
+}
+
+function handleSheetTouchEnd(event) {
+  if (!sheetTouchStart) return;
+  const touch = event.changedTouches[0];
+  const deltaY = touch.clientY - sheetTouchStart.y;
+  const deltaX = touch.clientX - sheetTouchStart.x;
+  const shouldDismiss = sheetTouchStart.scrollTop <= 0
+    && deltaY > 100
+    && deltaY > Math.abs(deltaX) * 1.3;
+  sheetTouchStart = null;
+  if (shouldDismiss) closeOverlays();
 }
 
 function openForm(task) {
@@ -443,9 +496,13 @@ calendarTasks.addEventListener('click', openTaskFromCard);
 taskList.addEventListener('keydown', openTaskFromKeyboard);
 calendarTasks.addEventListener('keydown', openTaskFromKeyboard);
 
-[formOverlay, detailOverlay].forEach(overlay => overlay.addEventListener('click', event => {
-  if (event.target === overlay || event.target.closest('[data-close]')) closeOverlays();
-}));
+[formOverlay, detailOverlay].forEach(overlay => {
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay || event.target.closest('[data-close]')) closeOverlays();
+  });
+  overlay.addEventListener('touchstart', handleSheetTouchStart, { passive: true });
+  overlay.addEventListener('touchend', handleSheetTouchEnd, { passive: true });
+});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeOverlays();
 });
