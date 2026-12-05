@@ -67,8 +67,8 @@
     }
     #menuButton { background: transparent; }
     .icon-button .icon { width: 24px; height: 24px; }
-    .toolbar { padding: 12px; }
-    .primary-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .toolbar { padding: 16px 12px; }
+    .primary-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .tabs {
       height: 52px;
       display: flex;
@@ -106,12 +106,12 @@
     }
     .add-button .icon { width: 22px; height: 22px; }
     .secondary-row {
-      margin-top: 18px;
+      margin-top: 16px;
       display: flex;
       flex-direction: row-reverse;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
     }
     .filters { display: flex; align-items: center; gap: 8px; }
     .filter {
@@ -126,7 +126,7 @@
       white-space: nowrap;
     }
     .filter.active { background: var(--black); color: var(--white); }
-    .search-tools { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 425px; }
+    .search-tools { display: flex; align-items: center; gap: 12px; flex: 1; max-width: 425px; }
     .search-box {
       height: 44px;
       border-radius: 24px;
@@ -161,7 +161,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .calendar-month-info { min-width: 0; }
     .calendar-heading h1 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.04em; }
@@ -237,7 +237,7 @@
     .task-card {
       min-height: 108px;
       position: relative;
-      padding: 12px;
+      padding: 24px 12px;
       border-bottom: 1px solid var(--line);
       cursor: pointer;
     }
@@ -263,8 +263,8 @@
     .task-card.is-urgent .indicator-label, .task-card.is-urgent .indicator-value { color: var(--red); }
     .task-card.completed .indicator-value { color: var(--gray-300); font-size: 32px; }
     .task-card.completed .task-title { text-decoration: line-through; text-decoration-thickness: 1px; }
-    .task-title { margin: 0 0 6px; font-size: 20px; line-height: 1.23; font-weight: 500; letter-spacing: -.045em; }
-    .task-description { margin: 0 0 9px; max-width: 650px; color: var(--gray-600); font-size: 16px; font-weight: 400; line-height: 1.25; white-space: pre-line; }
+    .task-title { margin: 0 0 8px; font-size: 20px; line-height: 1.23; font-weight: 500; letter-spacing: -.045em; }
+    .task-description { margin: 0 0 12px; max-width: 650px; color: var(--gray-600); font-size: 16px; font-weight: 400; line-height: 1.25; white-space: pre-line; }
     .task-meta { color: var(--gray-400); font-size: 14px; line-height: 1.4; }
     .meta-dot { padding: 0 5px; }
     .empty-state { padding: 44px 8px; text-align: center; color: var(--gray-400); font-size: 14px; }
@@ -291,13 +291,13 @@
       overscroll-behavior: contain;
       background: var(--white);
       border-radius: 24px 24px 0 0;
-      padding: 24px 16px 16px 16px;
+      padding: 24px 16px 20px;
       padding-bottom: max(20px, env(safe-area-inset-bottom));
       animation: rise .2s ease-out;
     }
     @keyframes rise { from { transform: translateY(20px); opacity: .8; } to { transform: translateY(0); opacity: 1; } }
     .grabber { display: none; width: 40px; height: 4px; border-radius: 8px; background: var(--gray-300); margin: 0 auto 20px; }
-    .sheet-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .sheet-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
     .sheet-heading h1 { margin: 0; font-size: 25px; font-weight: 500; letter-spacing: -.04em; }
     .close-button { width: 40px; height: 40px; font-size: 25px; }
     .detail-sheet {
@@ -345,7 +345,7 @@
       background: var(--soft);
       color: var(--gray-400);
     }
-    .form { display: grid; gap: 18px; }
+    .form { display: grid; gap: 16px; }
     .field { display: grid; gap: 8px; }
     .field label, .detail-label { color: var(--gray-600); font-size: 14px; letter-spacing: .08em; }
     .required { color: var(--red); }
@@ -399,7 +399,7 @@
     .detail-status[hidden] { display: none; }
     .detail-count { margin: 0; color: inherit; }
     .detail-title { margin: 0 40px 8px 0; font-size: 23px; font-weight: 500; letter-spacing: -.04em; }
-    .detail-description { margin: 0 0 18px; color: var(--gray-600); font-size: 16px; line-height: 1.45; white-space: pre-line; }
+    .detail-description { margin: 0 0 16px; color: var(--gray-600); font-size: 16px; line-height: 1.45; white-space: pre-line; }
     .detail-rows { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 16px; }
     .detail-row { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
     .detail-row .detail-label { font-size: 14px; letter-spacing: 0; }
@@ -438,12 +438,12 @@
 
     @media (max-width: 879px) {
       .app { width: 100%; }
-      .toolbar { padding: 16px 12px 16px; }
+      .toolbar { padding: 16px 12px; }
       .tabs { max-width: none; }
       .secondary-row { flex-direction: column; align-items: stretch; gap: 16px; }
       .search-tools { width: 100%; max-width: none; }
       .task-list { padding: 0; border-top: 1px solid var(--line); }
-      .calendar-view { padding: 12px 12px 28px; }
+      .calendar-view { padding: 16px 12px 28px; }
       .calendar-heading { gap: 8px; margin-bottom: 14px; }
       .calendar-heading h1 { font-size: 21px; }
       .calendar-month-info p { margin-top: 3px; font-size: 12px; }
