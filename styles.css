@@ -264,7 +264,7 @@
     .task-card.completed .indicator-value { color: var(--gray-300); font-size: 32px; }
     .task-card.completed .task-title { text-decoration: line-through; text-decoration-thickness: 1px; }
     .task-title { margin: 0 0 6px; font-size: 20px; line-height: 1.23; font-weight: 500; letter-spacing: -.045em; }
-    .task-description { margin: 0 0 9px; max-width: 650px; color: var(--gray-600); font-size: 16px; font-weight: 400; line-height: 1.25; }
+    .task-description { margin: 0 0 9px; max-width: 650px; color: var(--gray-600); font-size: 16px; font-weight: 400; line-height: 1.25; white-space: pre-line; }
     .task-meta { color: var(--gray-400); font-size: 14px; line-height: 1.4; }
     .meta-dot { padding: 0 5px; }
     .empty-state { padding: 44px 8px; text-align: center; color: var(--gray-400); font-size: 14px; }
@@ -398,7 +398,7 @@
     .detail-status[hidden] { display: none; }
     .detail-count { margin: 0; color: inherit; }
     .detail-title { margin: 0 40px 8px 0; font-size: 23px; font-weight: 500; letter-spacing: -.04em; }
-    .detail-description { margin: 0 0 18px; color: var(--gray-600); font-size: 16px; line-height: 1.45; }
+    .detail-description { margin: 0 0 18px; color: var(--gray-600); font-size: 16px; line-height: 1.45; white-space: pre-line; }
     .detail-rows { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 16px; }
     .detail-row { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
     .detail-row .detail-label { font-size: 14px; letter-spacing: 0; }
