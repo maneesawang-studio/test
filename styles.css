@@ -33,7 +33,8 @@
 
     @supports (-webkit-touch-callout: none) {
       :root,
-      .settings-view {
+      :root body,
+      :root body * {
         font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       }
     }
