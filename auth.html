@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="themeColor" content="#FFFFFF">
+  <script>
+    (() => {
+      const savedTheme = localStorage.getItem('deadline-theme');
+      const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const theme = savedTheme || preferredTheme;
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('#themeColor')?.setAttribute('content', theme === 'dark' ? '#040404' : '#FFFFFF');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <title>Deadline — Account</title>
+</head>
+<body data-title-en="Deadline — Account" data-title-th="Deadline — บัญชี">
+  <main class="app">
+    <section class="auth-view" aria-labelledby="authPageTitle">
+      <header class="settings-heading auth-heading">
+        <button class="icon-button auth-back" id="authBack" type="button" data-i18n-aria-label="back">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-left"></use></svg>
+        </button>
+        <h1 id="authPageTitle" data-i18n="account"></h1>
+        <span class="settings-heading-spacer" aria-hidden="true"></span>
+      </header>
+
+      <section class="auth-panel" data-i18n-aria-label="account">
+        <div class="auth-intro">
+          <h2 data-i18n="authWelcome"></h2>
+          <p data-i18n="authDescription"></p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" data-i18n-aria-label="account">
+          <button class="auth-tab" type="button" role="tab" id="signInTab" aria-controls="authForm" aria-selected="true" data-auth-mode="signIn" data-i18n="signIn"></button>
+          <button class="auth-tab" type="button" role="tab" id="signUpTab" aria-controls="authForm" aria-selected="false" data-auth-mode="signUp" data-i18n="signUp"></button>
+        </div>
+
+        <form class="auth-form" id="authForm" role="tabpanel" aria-labelledby="signInTab">
+          <label class="auth-field" for="authEmail">
+            <span data-i18n="emailAddress"></span>
+            <input class="auth-input" id="authEmail" name="email" type="email" autocomplete="email" required data-i18n-placeholder="emailPlaceholder">
+          </label>
+          <label class="auth-field" for="authPassword">
+            <span data-i18n="password"></span>
+            <input class="auth-input" id="authPassword" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <label class="auth-field" id="confirmPasswordField" for="authConfirmPassword" hidden>
+            <span data-i18n="confirmPassword"></span>
+            <input class="auth-input" id="authConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password">
+          </label>
+          <button class="auth-submit" id="authSubmit" type="submit" data-i18n="signIn"></button>
+        </form>
+
+        <p class="auth-notice" id="authNotice" role="status" aria-live="polite" data-i18n="authNotConnected"></p>
+      </section>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script>
+    let authMode = 'signIn';
+    const form = document.getElementById('authForm');
+    const confirmField = document.getElementById('confirmPasswordField');
+    const confirmInput = document.getElementById('authConfirmPassword');
+    const notice = document.getElementById('authNotice');
+
+    document.getElementById('authBack').addEventListener('click', () => {
+      window.location.href = 'settings.html';
+    });
+
+    document.querySelectorAll('[data-auth-mode]').forEach(button => {
+      button.addEventListener('click', () => {
+        authMode = button.dataset.authMode;
+        const signingUp = authMode === 'signUp';
+        confirmField.hidden = !signingUp;
+        confirmInput.required = signingUp;
+        document.getElementById('authPassword').autocomplete = signingUp ? 'new-password' : 'current-password';
+        document.getElementById('authSubmit').textContent = window.deadlineTranslate(authMode);
+        form.setAttribute('aria-labelledby', button.id);
+        document.querySelectorAll('[data-auth-mode]').forEach(tab => {
+          tab.setAttribute('aria-selected', String(tab === button));
+        });
+        notice.textContent = window.deadlineTranslate('authNotConnected');
+        notice.dataset.state = '';
+      });
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      if (authMode === 'signUp' && document.getElementById('authPassword').value !== confirmInput.value) {
+        notice.textContent = window.deadlineTranslate('authPasswordMismatch');
+        notice.dataset.state = 'error';
+        confirmInput.focus();
+        return;
+      }
+      notice.textContent = window.deadlineTranslate('authNotConnected');
+      notice.dataset.state = 'error';
+    });
+
+    if (new URLSearchParams(window.location.search).get('mode') === 'signUp') {
+      document.getElementById('signUpTab').click();
+    }
+  </script>
+</body>
+</html>

@@ -17,8 +17,10 @@ const seedTasks = [
 ];
 
 let tasks;
+let shouldPersistInitialTasks = false;
 try {
   const saved = localStorage.getItem('deadline-tasks');
+  shouldPersistInitialTasks = saved === null;
   tasks = saved ? JSON.parse(saved) : seedTasks;
   if (!Array.isArray(tasks)) tasks = seedTasks;
   tasks = tasks.map(({ notes, ...task }) => task);
@@ -31,6 +33,8 @@ let selectedStatus = 'active';
 let selectedFilter = 'all';
 let selectedTaskId = null;
 let editTaskId = null;
+let taskIndex = new Map();
+let lastTimingKeys = new Map();
 let calendarMonth = new Date(dateToday.getFullYear(), dateToday.getMonth(), 1);
 let selectedCalendarDate = DEMO_TODAY;
 let pageScrollLocked = false;
@@ -115,6 +119,13 @@ function deadlineTiming(task, now = new Date()) {
   return { state: delta === 0 ? 'today' : 'days', delta, remaining };
 }
 
+function timingRenderKey(task, timing) {
+  if (task.completed) return 'completed';
+  if (timing.state === 'overdue') return 'overdue:' + timing.overdueDays;
+  if (timing.state === 'days') return 'days:' + timing.delta;
+  return timing.state;
+}
+
 function saveTasks() {
   try {
     localStorage.setItem('deadline-tasks', JSON.stringify(tasks));
@@ -192,14 +203,14 @@ function renderIndicator(card, task, now = new Date()) {
   indicator.append(value, label);
 }
 
-function renderTaskCard(task) {
+function renderTaskCard(task, now) {
   const card = taskCardTemplate.content.firstElementChild.cloneNode(true);
   card.dataset.task = task.id;
   card.setAttribute('aria-label', task.title);
   const taskMenu = card.querySelector('.task-menu');
   taskMenu.dataset.menu = task.id;
   taskMenu.setAttribute('aria-label', t('taskOptions'));
-  renderIndicator(card, task);
+  renderIndicator(card, task, now);
 
   card.querySelector('.task-title').textContent = task.title;
   const description = card.querySelector('.task-description');
@@ -210,6 +221,9 @@ function renderTaskCard(task) {
 }
 
 function render() {
+  taskIndex = new Map(tasks.map(task => [task.id, task]));
+  lastTimingKeys = new Map();
+  const now = new Date();
   const query = document.getElementById('searchInput').value.trim().toLowerCase();
   const filtered = tasks.filter(task => task.completed === (selectedStatus === 'completed'))
     .filter(task => !query || [task.title, task.subtitle, task.category].join(' ').toLowerCase().includes(query))
@@ -223,7 +237,11 @@ function render() {
     taskList.replaceChildren(emptyState);
   } else {
     const cards = document.createDocumentFragment();
-    filtered.forEach(task => cards.append(renderTaskCard(task)));
+    filtered.forEach(task => {
+      const timing = task.completed ? null : deadlineTiming(task, now);
+      cards.append(renderTaskCard(task, now));
+      lastTimingKeys.set(task.id, timingRenderKey(task, timing));
+    });
     taskList.replaceChildren(cards);
   }
 
@@ -592,13 +610,19 @@ document.getElementById('currentDate').textContent = dateToday.toLocaleDateStrin
 function updateCountdowns() {
   const now = new Date();
   document.querySelectorAll('.task-card[data-task]').forEach(card => {
-    const task = tasks.find(item => item.id === card.dataset.task);
-    if (task) renderIndicator(card, task, now);
+    const task = taskIndex.get(card.dataset.task);
+    if (!task || task.completed) return;
+    const timing = deadlineTiming(task, now);
+    const key = timingRenderKey(task, timing);
+    if (timing.state === 'countdown' || key !== lastTimingKeys.get(task.id)) {
+      renderIndicator(card, task, now);
+      lastTimingKeys.set(task.id, key);
+    }
   });
 
   const detailSheet = detailOverlay.querySelector('.detail-sheet[data-task]');
   if (detailSheet) {
-    const task = tasks.find(item => item.id === detailSheet.dataset.task);
+    const task = taskIndex.get(detailSheet.dataset.task);
     if (task) updateDetailTiming(detailSheet, task, now);
   }
 
@@ -611,7 +635,7 @@ function updateCountdowns() {
       day: 'numeric'
     });
     if (selectedCalendarDate === previousDate) selectedCalendarDate = dateKey(dateToday);
-    if (!calendarView.hidden) renderCalendar();
+    render();
   }
 }
 
@@ -758,4 +782,5 @@ detailOverlay.addEventListener('click', event => {
 });
 
 render();
+if (shouldPersistInitialTasks) saveTasks();
 window.setInterval(updateCountdowns, 1000);

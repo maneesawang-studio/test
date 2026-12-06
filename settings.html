@@ -32,42 +32,68 @@
 
       <div class="settings-list" id="settingsList" data-settings-view>
         <div class="settings-section">
+          <div class="settings-row settings-account-heading">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-user-round"></use></svg>
+            <strong data-i18n="account"></strong>
+          </div>
+          <div class="settings-account-actions">
+            <button class="settings-account-button" type="button" data-account-mode="signIn" data-i18n="signIn"></button>
+            <button class="settings-account-button primary" type="button" data-account-mode="signUp" data-i18n="signUpAction"></button>
+          </div>
+        </div>
+        <div class="settings-section">
           <button class="settings-row" type="button" data-settings-row="appearance">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-palette"></use></svg>
             <strong data-i18n="appearance"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
           <button class="settings-row" type="button" data-settings-row="language">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-languages"></use></svg>
             <strong data-i18n="language"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
         </div>
         <div class="settings-section">
           <button class="settings-row" type="button" data-settings-row="about">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-info"></use></svg>
             <strong data-i18n="about"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
           <button class="settings-row" type="button" data-settings-row="faq">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-circle-question-mark"></use></svg>
             <strong data-i18n="faq"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
           <button class="settings-row" type="button" data-settings-row="changelog">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-scroll-text"></use></svg>
             <strong data-i18n="changelog"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
           <button class="settings-row" type="button" data-settings-row="status">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-activity"></use></svg>
             <strong data-i18n="status"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
           <button class="settings-row" type="button" data-settings-row="contact">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-mail"></use></svg>
             <strong data-i18n="contact"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
           <button class="settings-row" type="button" data-settings-row="terms">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-file-text"></use></svg>
             <strong data-i18n="terms"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
           <button class="settings-row" type="button" data-settings-row="privacy">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-shield-check"></use></svg>
             <strong data-i18n="privacy"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
+          </button>
+        </div>
+        <div class="settings-section">
+          <button class="settings-row" type="button" data-settings-row="export">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-download"></use></svg>
+            <strong data-i18n="exportData"></strong>
             <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-chevron-right"></use></svg>
           </button>
         </div>
@@ -95,6 +121,23 @@
 
       <div class="settings-section settings-detail" id="informationView" data-settings-view hidden>
         <div class="settings-detail-content" id="settingsDetailContent"></div>
+      </div>
+
+      <div class="settings-export" id="exportView" data-settings-view hidden>
+        <p class="settings-export-description" data-i18n="exportDescription"></p>
+        <div class="settings-section settings-export-options">
+          <button class="settings-row settings-export-action" type="button" data-export-format="json">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-file-text"></use></svg>
+            <strong data-i18n="exportJson"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-download"></use></svg>
+          </button>
+          <button class="settings-row settings-export-action" type="button" data-export-format="csv">
+            <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-file-text"></use></svg>
+            <strong data-i18n="exportCsv"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="icons/icons.svg#icon-download"></use></svg>
+          </button>
+        </div>
+        <p class="settings-export-status" id="exportStatus" role="status" aria-live="polite" hidden></p>
       </div>
     </section>
   </main>
@@ -153,11 +196,106 @@
       showSettingsDetail('language', 'settingsList', 'languageView');
     });
 
-    document.querySelectorAll('[data-settings-row]:not([data-settings-row="appearance"]):not([data-settings-row="language"])')
+    document.querySelector('[data-settings-row="export"]').addEventListener('click', () => {
+      document.getElementById('exportStatus').hidden = true;
+      document.getElementById('exportStatus').textContent = '';
+      showSettingsDetail('exportData', 'settingsList', 'exportView');
+    });
+    document.querySelectorAll('[data-account-mode]').forEach(button => {
+      button.addEventListener('click', () => {
+        window.location.href = 'auth.html?mode=' + button.dataset.accountMode;
+      });
+    });
+
+    document.querySelectorAll('[data-export-format]').forEach(button => {
+      button.addEventListener('click', () => exportDeadlines(button.dataset.exportFormat));
+    });
+
+    document.querySelectorAll('[data-settings-row]:not([data-settings-row="appearance"]):not([data-settings-row="language"]):not([data-settings-row="export"])')
       .forEach(button => button.addEventListener('click', () => {
         const key = button.dataset.settingsRow;
         showSettingsDetail(key, 'settingsList', 'informationView', key + 'Text');
       }));
+
+    function exportDeadlines(format) {
+      const status = document.getElementById('exportStatus');
+      try {
+        const saved = localStorage.getItem('deadline-tasks');
+        if (saved === null) {
+          status.textContent = window.deadlineTranslate('exportNoData');
+          status.dataset.state = 'error';
+          status.hidden = false;
+          return;
+        }
+
+        const deadlines = JSON.parse(saved);
+        if (!Array.isArray(deadlines) || deadlines.some(task => !task || typeof task !== 'object' || Array.isArray(task))) {
+          throw new Error('Saved deadline data has an invalid structure.');
+        }
+
+        let contents;
+        let mimeType;
+        let extension;
+        let successMessage;
+        if (format === 'json') {
+          contents = JSON.stringify(deadlines, null, 2);
+          mimeType = 'application/json;charset=utf-8';
+          extension = 'json';
+          successMessage = 'exportJsonSuccess';
+        } else if (format === 'csv') {
+          const columns = [
+            ['id', 'exportId'],
+            ['title', 'exportTitle'],
+            ['subtitle', 'exportDetails'],
+            ['date', 'exportDueDate'],
+            ['time', 'exportTime'],
+            ['category', 'exportCategory'],
+            ['followUp', 'exportFollowUp'],
+            ['completed', 'exportCompleted']
+          ];
+          const escapeCsv = value => {
+            let text = value == null ? '' : String(value);
+            if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = "'" + text;
+            return '"' + text.replace(/"/g, '""') + '"';
+          };
+          const rows = [
+            columns.map(([, label]) => escapeCsv(window.deadlineTranslate(label))),
+            ...deadlines.map(task => columns.map(([field]) => escapeCsv(task[field])))
+          ];
+          contents = '\uFEFF' + rows.map(row => row.join(',')).join('\r\n');
+          mimeType = 'text/csv;charset=utf-8';
+          extension = 'csv';
+          successMessage = 'exportCsvSuccess';
+        } else {
+          throw new Error('Unsupported deadline export format: ' + format);
+        }
+
+        const now = new Date();
+        const date = [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, '0'),
+          String(now.getDate()).padStart(2, '0')
+        ].join('-');
+        const url = URL.createObjectURL(new Blob([contents], { type: mimeType }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'deadline-export-' + date + '.' + extension;
+        link.hidden = true;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        status.textContent = window.deadlineTranslate(successMessage);
+        status.dataset.state = 'success';
+        status.hidden = false;
+      } catch (error) {
+        console.error('Could not export saved deadlines:', error);
+        status.textContent = window.deadlineTranslate('exportFailed');
+        status.dataset.state = 'error';
+        status.hidden = false;
+      }
+    }
 
     function showSettingsDetail(titleKey, listId, detailId, detailKey) {
       document.getElementById('settingsView').dataset.titleKey = titleKey;
