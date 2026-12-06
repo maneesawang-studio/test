@@ -309,6 +309,10 @@
       overflow: hidden;
       border-radius: 24px;
     }
+    .sheet.is-sheet-dragging {
+      transition: none !important;
+      user-select: none;
+    }
     .confirm-sheet {
       position: relative;
       width: min(100%, 440px);
@@ -351,7 +355,7 @@
     .required { color: var(--red); }
     .field input, .field textarea {
       width: 100%;
-      min-height: 46px;
+      min-height: 44px;
       border: 1px solid var(--line);
       border-radius: 24px;
       background: var(--off-white);
@@ -361,6 +365,20 @@
     }
     .field input::placeholder, .field textarea::placeholder { color: var(--gray-400); opacity: 1; }
     .field input[type="date"], .field input[type="time"] { text-align: center; }
+    .field input[type="date"],
+    .field input[type="time"] {
+      height: 46px;
+      min-width: 0;
+      max-width: 100%;
+      line-height: 46px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .field input[type="date"]::-webkit-date-and-time-value,
+    .field input[type="time"]::-webkit-date-and-time-value {
+      min-height: 44px;
+      text-align: center;
+    }
     .field textarea { min-height: 120px; border-radius: 18px; padding: 12px 16px; resize: vertical; }
     .field textarea[name="subtitle"] { min-height: 80px; }
     .form-actions { display: flex; gap: 12px; margin-top: 1px; }
@@ -404,8 +422,6 @@
     .detail-row { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
     .detail-row .detail-label { font-size: 14px; letter-spacing: 0; }
     .detail-row .detail-value { text-align: right; font-weight: 500; }
-    .detail-note { margin: 16px 0; }
-    .detail-note p { color: var(--gray-800); font-size: 16px; line-height: 1.35; margin: 8px 0 0; }
     .detail-actions { display: grid; gap: 12px; margin-top: 12px; }
     .detail-sheet > .detail-actions {
       flex: 0 0 auto;
@@ -465,6 +481,7 @@
       #formOverlay .sheet { border-radius: 24px 24px 0 0; }
       #detailOverlay { align-items: flex-end; }
       .detail-sheet { border-radius: 24px 24px 0 0; }
+      #detailOverlay > .detail-sheet { min-height: 75dvh; }
       .confirm-sheet { width: 100%; border-radius: 24px 24px 0 0; }
       .grabber { display: block; }
     }

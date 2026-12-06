@@ -2,13 +2,13 @@ const DAY = 86400000;
 const DEMO_TODAY = '2026-12-05';
 const dateToday = new Date(DEMO_TODAY + 'T12:00:00');
 const seedTasks = [
-  { id: 'studio-invoice', title: 'Approve Studio Invoice', subtitle: 'Release the final payment for the Northstar identity refresh', date: '2026-12-02', category: 'Finance', notes: 'Confirm invoice NS-204 against the signed estimate before sending payment.', followUp: '2026-12-12', completed: false },
-  { id: 'partner-demo', title: 'Rehearse Partner Demo', subtitle: 'Check the new onboarding flow with the Atlas partner account', date: '2026-12-05', time: '16:30', category: 'Product', notes: 'Use the staging workspace and note any friction in the sign-up flow.', completed: false },
-  { id: 'accessibility-review', title: 'Review Accessibility Fixes', subtitle: 'Verify keyboard and screen-reader updates on checkout', date: '2026-12-07', category: 'Engineering', notes: 'Retest focus order, form error announcements, and contrast on mobile.', followUp: '2026-12-09', completed: false },
-  { id: 'campaign-brief', title: 'Share Winter Campaign Brief', subtitle: 'Send the approved creative direction to the media team', date: '2026-12-10', time: '10:00', category: 'Marketing', notes: 'Include the channel plan, delivery dates, and final campaign assets.', completed: false },
-  { id: 'release-handoff', title: 'Send Release Handoff', subtitle: 'Share build notes and known issues with the support team', date: '2026-12-03', category: 'Operations', notes: 'Include rollback steps and the escalation contact for launch day.', completed: true },
-  { id: 'analytics-renewal', title: 'Renew Analytics Contract', subtitle: 'Confirm the updated data-retention terms with Metricly', date: '2026-12-04', category: 'Finance', notes: '', completed: true },
-  { id: 'checkout-usability', title: 'Complete Checkout Usability Test', subtitle: 'Record findings from five moderated customer sessions', date: '2026-12-01', category: 'Research', notes: '', completed: true }
+  { id: 'studio-invoice', title: 'Approve Studio Invoice', subtitle: 'Release the final payment for the Northstar identity refresh', date: '2026-12-02', category: 'Finance', followUp: '2026-12-12', completed: false },
+  { id: 'partner-demo', title: 'Rehearse Partner Demo', subtitle: 'Check the new onboarding flow with the Atlas partner account', date: '2026-12-05', time: '16:30', category: 'Product', completed: false },
+  { id: 'accessibility-review', title: 'Review Accessibility Fixes', subtitle: 'Verify keyboard and screen-reader updates on checkout', date: '2026-12-07', category: 'Engineering', followUp: '2026-12-09', completed: false },
+  { id: 'campaign-brief', title: 'Share Winter Campaign Brief', subtitle: 'Send the approved creative direction to the media team', date: '2026-12-10', time: '10:00', category: 'Marketing', completed: false },
+  { id: 'release-handoff', title: 'Send Release Handoff', subtitle: 'Share build notes and known issues with the support team', date: '2026-12-03', category: 'Operations', completed: true },
+  { id: 'analytics-renewal', title: 'Renew Analytics Contract', subtitle: 'Confirm the updated data-retention terms with Metricly', date: '2026-12-04', category: 'Finance', completed: true },
+  { id: 'checkout-usability', title: 'Complete Checkout Usability Test', subtitle: 'Record findings from five moderated customer sessions', date: '2026-12-01', category: 'Research', completed: true }
 ];
 
 let tasks;
@@ -16,6 +16,7 @@ try {
   const saved = localStorage.getItem('deadline-tasks');
   tasks = saved ? JSON.parse(saved) : seedTasks;
   if (!Array.isArray(tasks)) tasks = seedTasks;
+  tasks = tasks.map(({ notes, ...task }) => task);
 } catch (error) {
   console.error('Could not load saved deadlines:', error);
   tasks = seedTasks;
@@ -30,6 +31,7 @@ let selectedCalendarDate = DEMO_TODAY;
 let pageScrollLocked = false;
 let savedScrollY = 0;
 let sheetTouchStart = null;
+let sheetDismissTimer = null;
 
 const taskList = document.getElementById('taskList');
 const calendarView = document.getElementById('calendarView');
@@ -146,7 +148,7 @@ function renderTaskCard(task) {
 function render() {
   const query = document.getElementById('searchInput').value.trim().toLowerCase();
   const filtered = tasks.filter(task => task.completed === (selectedStatus === 'completed'))
-    .filter(task => !query || [task.title, task.subtitle, task.category, task.notes].join(' ').toLowerCase().includes(query))
+    .filter(task => !query || [task.title, task.subtitle, task.category].join(' ').toLowerCase().includes(query))
     .filter(task => selectedFilter !== 'soon' || task.completed || dayDifference(task.date) <= 3)
     .sort((a, b) => a.date.localeCompare(b.date));
 
@@ -290,9 +292,18 @@ function openOverlay(overlay) {
 }
 
 function closeOverlays() {
+  if (sheetDismissTimer) {
+    window.clearTimeout(sheetDismissTimer);
+    sheetDismissTimer = null;
+  }
   [formOverlay, detailOverlay].forEach(overlay => {
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
+    overlay.querySelectorAll('.sheet').forEach(sheet => {
+      sheet.classList.remove('is-sheet-dragging');
+      sheet.style.transform = '';
+      sheet.style.transition = '';
+    });
   });
   sheetTouchStart = null;
   unlockPageScroll();
@@ -306,10 +317,31 @@ function handleSheetTouchStart(event) {
   const scrollContainer = event.target.closest('#detailContent') || sheet;
   const touch = event.touches[0];
   sheetTouchStart = {
+    sheet,
     x: touch.clientX,
     y: touch.clientY,
     scrollTop: scrollContainer.scrollTop
   };
+}
+
+function handleSheetTouchMove(event) {
+  if (!sheetTouchStart || event.touches.length !== 1) return;
+  const touch = event.touches[0];
+  const deltaY = touch.clientY - sheetTouchStart.y;
+  const deltaX = touch.clientX - sheetTouchStart.x;
+
+  if (sheetTouchStart.scrollTop > 0 || deltaY <= 0 || deltaY <= Math.abs(deltaX) * 1.3) {
+    if (sheetTouchStart.sheet.classList.contains('is-sheet-dragging')) {
+      sheetTouchStart.sheet.classList.remove('is-sheet-dragging');
+      sheetTouchStart.sheet.style.transform = '';
+    }
+    return;
+  }
+
+  if (event.cancelable) event.preventDefault();
+  const distance = Math.min(deltaY, 220);
+  sheetTouchStart.sheet.classList.add('is-sheet-dragging');
+  sheetTouchStart.sheet.style.transform = `translateY(${distance}px)`;
 }
 
 function handleSheetTouchEnd(event) {
@@ -320,8 +352,33 @@ function handleSheetTouchEnd(event) {
   const shouldDismiss = sheetTouchStart.scrollTop <= 0
     && deltaY > 100
     && deltaY > Math.abs(deltaX) * 1.3;
+  const sheet = sheetTouchStart.sheet;
   sheetTouchStart = null;
-  if (shouldDismiss) closeOverlays();
+  if (shouldDismiss) {
+    sheet.classList.remove('is-sheet-dragging');
+    sheet.style.transition = 'transform .18s ease';
+    sheet.style.transform = 'translateY(100%)';
+    sheetDismissTimer = window.setTimeout(closeOverlays, 180);
+  } else {
+    sheet.classList.remove('is-sheet-dragging');
+    sheet.style.transition = 'transform .18s ease';
+    sheet.style.transform = '';
+    window.setTimeout(() => {
+      sheet.style.transition = '';
+    }, 180);
+  }
+}
+
+function handleSheetTouchCancel() {
+  if (!sheetTouchStart) return;
+  const sheet = sheetTouchStart.sheet;
+  sheetTouchStart = null;
+  sheet.classList.remove('is-sheet-dragging');
+  sheet.style.transition = 'transform .18s ease';
+  sheet.style.transform = '';
+  window.setTimeout(() => {
+    sheet.style.transition = '';
+  }, 180);
 }
 
 function openForm(task) {
@@ -333,7 +390,6 @@ function openForm(task) {
   taskForm.elements.date.value = task ? task.date : DEMO_TODAY;
   taskForm.elements.time.value = task ? task.time || '' : '';
   taskForm.elements.category.value = task ? task.category || '' : '';
-  taskForm.elements.notes.value = task ? task.notes || '' : '';
   if (detailOverlay.classList.contains('open')) closeOverlays();
   openOverlay(formOverlay);
   document.getElementById('taskName').focus({ preventScroll: true });
@@ -393,9 +449,6 @@ function openDetails(task) {
   if (task.time) appendDetailRow(rows, 'DUE TIME', task.time);
   if (task.followUp) appendDetailRow(rows, 'FOLLOW-UP DATE', dateLabel(task.followUp, { day: '2-digit', month: 'short', year: 'numeric' }));
 
-  const note = sheet.querySelector('.detail-note');
-  note.querySelector('p').textContent = task.notes || '';
-  note.hidden = !task.notes;
   primaryAction.dataset.action = task.completed ? 'restore' : 'complete';
   primaryAction.querySelector('[data-action-icon]').setAttribute('href', task.completed ? '#icon-rotate-ccw' : '#icon-check');
   primaryAction.querySelector('span').textContent = task.completed ? 'Restore Deadline' : 'Mark as Completed';
@@ -501,7 +554,9 @@ calendarTasks.addEventListener('keydown', openTaskFromKeyboard);
     if (event.target === overlay || event.target.closest('[data-close]')) closeOverlays();
   });
   overlay.addEventListener('touchstart', handleSheetTouchStart, { passive: true });
+  overlay.addEventListener('touchmove', handleSheetTouchMove, { passive: false });
   overlay.addEventListener('touchend', handleSheetTouchEnd, { passive: true });
+  overlay.addEventListener('touchcancel', handleSheetTouchCancel, { passive: true });
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeOverlays();
@@ -515,8 +570,7 @@ taskForm.addEventListener('submit', event => {
     subtitle: String(values.get('subtitle')).trim(),
     date: String(values.get('date')),
     time: String(values.get('time')),
-    category: String(values.get('category')).trim(),
-    notes: String(values.get('notes')).trim()
+    category: String(values.get('category')).trim()
   };
   if (!data.title || !data.date) return;
 
