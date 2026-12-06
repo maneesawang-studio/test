@@ -171,12 +171,12 @@
     .toolbar { padding: 16px 12px; }
     .primary-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .tabs {
-      height: 52px;
+      height: 60px;
       display: flex;
       flex: 1;
       max-width: 500px;
       border-radius: 30px;
-      padding: 4px;
+      padding: 8px;
       gap: 4px;
       background: var(--soft);
     }
@@ -518,13 +518,13 @@
       color: var(--gray-400);
     }
     .confirm-title { margin: 0 48px 12px 0; font-size: 22px; font-weight: 500; letter-spacing: -.04em; }
-    .confirm-message, .confirm-warning { margin: 0; font-size: 16px; line-height: 1.45; }
+    .confirm-message, .confirm-warning { margin: 0; font-size: 16px; line-height: 1.45; padding-right: 24px; }
     .confirm-message { color: var(--gray-600); }
     .confirm-message strong { color: var(--black); font-weight: 500; }
     .confirm-warning { margin-top: 8px; color: var(--gray-400); }
     .confirm-actions { display: flex; gap: 12px; margin-top: 24px; }
     .confirm-actions .pill-button { flex: 1; }
-    .pill-button.confirm-delete { background: var(--red); color: var(--white); }
+    .pill-button.confirm-delete { background: var(--red); color: #FFFFFF; }
     #detailContent {
       min-height: 0;
       flex: 1 1 auto;
