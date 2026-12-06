@@ -114,7 +114,7 @@
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
       <div class="grabber"></div>
       <div class="sheet-heading">
-        <h1 id="formTitle">New Deadline</h1>
+        <h1 id="formTitle" tabindex="-1">New Deadline</h1>
         <button class="icon-button close-button" data-close aria-label="Close">
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
         </button>
@@ -125,11 +125,12 @@
         <label class="field"><span>DUE DATE <span class="required">*</span></span><input name="date" type="date" required></label>
         <label class="field"><span>DUE TIME</span><input name="time" type="time"></label>
         <label class="field"><span>CATEGORY</span><input name="category" maxlength="50" placeholder="Work, Finance...."></label>
-        <div class="form-actions">
-          <button class="pill-button" type="button" data-close>Cancel</button>
-          <button class="pill-button primary" type="submit">Save</button>
-        </div>
+        <label class="field"><span>FOLLOW-UP DATE</span><input name="followUp" type="date"></label>
       </form>
+      <div class="form-actions">
+        <button class="pill-button" type="button" data-close>Cancel</button>
+        <button class="pill-button primary" type="submit" form="taskForm">Save</button>
+      </div>
     </section>
   </div>
 

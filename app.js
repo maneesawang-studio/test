@@ -388,11 +388,16 @@ function openForm(task) {
   taskForm.elements.title.value = task ? task.title : '';
   taskForm.elements.subtitle.value = task ? task.subtitle || '' : '';
   taskForm.elements.date.value = task ? task.date : DEMO_TODAY;
+  taskForm.elements.followUp.value = task ? task.followUp || '' : '';
   taskForm.elements.time.value = task ? task.time || '' : '';
   taskForm.elements.category.value = task ? task.category || '' : '';
   if (detailOverlay.classList.contains('open')) closeOverlays();
   openOverlay(formOverlay);
-  document.getElementById('taskName').focus({ preventScroll: true });
+  if (window.matchMedia('(max-width: 879px)').matches) {
+    formTitle.focus({ preventScroll: true });
+  } else {
+    document.getElementById('taskName').focus({ preventScroll: true });
+  }
 }
 
 function appendDetailRow(container, label, value) {
@@ -569,6 +574,7 @@ taskForm.addEventListener('submit', event => {
     title: String(values.get('title')).trim(),
     subtitle: String(values.get('subtitle')).trim(),
     date: String(values.get('date')),
+    followUp: String(values.get('followUp')),
     time: String(values.get('time')),
     category: String(values.get('category')).trim()
   };
