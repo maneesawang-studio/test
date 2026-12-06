@@ -71,7 +71,11 @@
     const notice = document.getElementById('authNotice');
 
     document.getElementById('authBack').addEventListener('click', () => {
-      window.location.href = 'settings.html';
+      if (new URLSearchParams(window.location.search).get('from') === 'settings' && window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = 'settings.html';
+      }
     });
 
     document.querySelectorAll('[data-auth-mode]').forEach(button => {

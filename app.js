@@ -658,7 +658,7 @@ document.querySelectorAll('.filter').forEach(button => button.addEventListener('
 document.getElementById('searchInput').addEventListener('input', render);
 document.getElementById('addButton').addEventListener('click', () => openForm());
 document.getElementById('menuButton').addEventListener('click', () => {
-  window.location.href = 'settings.html';
+  window.location.href = 'settings.html?from=schedule';
 });
 dateButton.addEventListener('click', () => setCalendarView(calendarView.hidden));
 document.getElementById('calendarPrevious').addEventListener('click', () => {
