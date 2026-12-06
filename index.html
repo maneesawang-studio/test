@@ -3,14 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" id="themeColor" content="#FFFFFF">
   <title>Deadline — Schedule</title>
+  <script>
+    (() => {
+      const savedTheme = localStorage.getItem('deadline-theme');
+      const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = savedTheme || preferredTheme;
+      document.querySelector('#themeColor')?.setAttribute(
+        'content',
+        (savedTheme || preferredTheme) === 'dark' ? '#000000' : '#FFFFFF'
+      );
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-title-en="Deadline — Schedule" data-title-th="Deadline — กำหนดการ">
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
     <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
@@ -32,18 +43,18 @@
         <span class="eyebrow">DEADLINE.</span>
         <span class="current-date" id="currentDate"></span>
       </div>
-      <button class="icon-button" id="menuButton" aria-label="Open menu">
+      <button class="icon-button" id="menuButton" data-i18n-aria-label="openSettings">
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-menu"></use></svg>
       </button>
     </header>
 
-    <section class="toolbar" aria-label="Schedule controls">
+    <section class="toolbar" data-i18n-aria-label="scheduleControls">
       <div class="primary-row">
-        <div class="tabs" role="tablist" aria-label="Task status">
-          <button class="tab active" data-status="active" role="tab" aria-selected="true">In progress</button>
-          <button class="tab" data-status="completed" role="tab" aria-selected="false">Completed</button>
+        <div class="tabs" role="tablist" data-i18n-aria-label="taskStatus">
+          <button class="tab active" data-status="active" role="tab" aria-selected="true" data-i18n="inProgress"></button>
+          <button class="tab" data-status="completed" role="tab" aria-selected="false" data-i18n="completed"></button>
         </div>
-        <button class="add-button" id="addButton" aria-label="Add deadline">
+        <button class="add-button" id="addButton" data-i18n-aria-label="addDeadline">
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg>
         </button>
       </div>
@@ -51,41 +62,41 @@
         <div class="search-tools">
           <label class="search-box">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
-            <input id="searchInput" type="search" placeholder="Search for a schedule" aria-label="Search schedules">
+            <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="searchSchedules">
           </label>
-          <button class="icon-button calendar-button" id="dateButton" aria-label="Show monthly calendar" aria-pressed="false">
+          <button class="icon-button calendar-button" id="dateButton" data-i18n-aria-label="showMonthlyCalendar" aria-pressed="false">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-calendar"></use></svg>
           </button>
         </div>
-        <div class="filters" role="group" aria-label="Due date filter">
-          <button class="filter active" data-filter="all">All</button>
-          <button class="filter" data-filter="soon">(&le; 3 days)</button>
+        <div class="filters" role="group" data-i18n-aria-label="dueDateFilter">
+          <button class="filter active" data-filter="all" data-i18n="all"></button>
+          <button class="filter" data-filter="soon" data-i18n="soon"></button>
         </div>
       </div>
     </section>
 
     <section class="task-list" id="taskList" aria-live="polite"></section>
-    <section class="calendar-view" id="calendarView" aria-label="Monthly deadline calendar" hidden>
+    <section class="calendar-view" id="calendarView" data-i18n-aria-label="monthlyCalendar" hidden>
       <header class="calendar-heading">
         <div class="calendar-month-info">
           <h1 id="calendarMonth" aria-live="polite"></h1>
           <p id="calendarMonthSummary"></p>
         </div>
         <div class="calendar-month-controls">
-          <button class="calendar-nav" id="calendarPrevious" aria-label="Previous month">
+          <button class="calendar-nav" id="calendarPrevious" data-i18n-aria-label="previousMonth">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-left"></use></svg>
           </button>
-          <button class="calendar-nav" id="calendarNext" aria-label="Next month">
+          <button class="calendar-nav" id="calendarNext" data-i18n-aria-label="nextMonth">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
           </button>
         </div>
       </header>
-      <div class="calendar-legend" aria-label="Deadline status">
-        <span><i class="calendar-marker"></i>In progress</span>
-        <span><i class="calendar-marker completed"></i>Completed</span>
+      <div class="calendar-legend" data-i18n-aria-label="deadlineStatus">
+        <span><i class="calendar-marker"></i><span data-i18n="inProgress"></span></span>
+        <span><i class="calendar-marker completed"></i><span data-i18n="completed"></span></span>
       </div>
       <div class="calendar-weekdays" aria-hidden="true">
-        <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+        <span data-i18n="weekdayMon"></span><span data-i18n="weekdayTue"></span><span data-i18n="weekdayWed"></span><span data-i18n="weekdayThu"></span><span data-i18n="weekdayFri"></span><span data-i18n="weekdaySat"></span><span data-i18n="weekdaySun"></span>
       </div>
       <div class="calendar-days" id="calendarDays"></div>
       <section class="calendar-selected-tasks" aria-live="polite">
@@ -97,7 +108,7 @@
 
   <template id="taskCardTemplate">
     <article class="task-card" tabindex="0">
-      <button class="task-menu" data-menu aria-label="Task options">
+      <button class="task-menu" data-menu data-i18n-aria-label="taskOptions">
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-more-vertical"></use></svg>
       </button>
       <div class="task-indicator">
@@ -114,22 +125,22 @@
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
       <div class="grabber"></div>
       <div class="sheet-heading">
-        <h1 id="formTitle" tabindex="-1">New Deadline</h1>
-        <button class="icon-button close-button" data-close aria-label="Close">
+        <h1 id="formTitle" tabindex="-1" data-i18n="newDeadline"></h1>
+        <button class="icon-button close-button" data-close data-i18n-aria-label="close">
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
         </button>
       </div>
       <form class="form" id="taskForm">
-        <label class="field"><span>TASK NAME <span class="required">*</span></span><input id="taskName" name="title" required maxlength="100" placeholder="e.g., Submit Business Report"></label>
-        <label class="field"><span>SUBTITLE</span><textarea name="subtitle" placeholder="Brief context or deliverable"></textarea></label>
-        <label class="field"><span>DUE DATE <span class="required">*</span></span><input name="date" type="date" required></label>
-        <label class="field"><span>DUE TIME</span><input name="time" type="time"></label>
-        <label class="field"><span>CATEGORY</span><input name="category" maxlength="50" placeholder="Work, Finance...."></label>
-        <label class="field"><span>FOLLOW-UP DATE</span><input name="followUp" type="date"></label>
+        <label class="field"><span><span data-i18n="taskName"></span> <span class="required">*</span></span><input id="taskName" name="title" required maxlength="100" data-i18n-placeholder="taskNamePlaceholder"></label>
+        <label class="field"><span data-i18n="subtitle"></span><textarea name="subtitle" data-i18n-placeholder="subtitlePlaceholder"></textarea></label>
+        <label class="field"><span><span data-i18n="dueDate"></span> <span class="required">*</span></span><input name="date" type="date" required></label>
+        <label class="field"><span data-i18n="dueTime"></span><input name="time" type="time"></label>
+        <label class="field"><span data-i18n="category"></span><input name="category" maxlength="50" data-i18n-placeholder="categoryPlaceholder"></label>
+        <label class="field"><span data-i18n="followUpDate"></span><input name="followUp" type="date"></label>
       </form>
       <div class="form-actions">
-        <button class="pill-button" type="button" data-close>Cancel</button>
-        <button class="pill-button primary" type="submit" form="taskForm">Save</button>
+        <button class="pill-button" type="button" data-close data-i18n="cancel"></button>
+        <button class="pill-button primary" type="submit" form="taskForm" data-i18n="save"></button>
       </div>
     </section>
   </div>
@@ -138,7 +149,7 @@
   <template id="detailSheetTemplate">
     <section class="sheet detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
       <div class="grabber"></div>
-      <button class="icon-button close-button" data-close aria-label="Close">
+      <button class="icon-button close-button" data-close data-i18n-aria-label="close">
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
       </button>
       <div id="detailContent">
@@ -150,19 +161,19 @@
         <p class="detail-description" hidden></p>
         <div class="detail-rows"></div>
       </div>
-      <div class="detail-actions" id="detailActions" role="group" aria-label="Deadline actions">
+      <div class="detail-actions" id="detailActions" role="group" data-i18n-aria-label="deadlineActions">
         <button class="pill-button primary" data-action="complete">
           <svg class="icon" aria-hidden="true" focusable="false"><use data-action-icon href="#icon-check"></use></svg>
-          <span>Mark as Completed</span>
+          <span data-i18n="markCompleted"></span>
         </button>
         <div class="dual">
           <button class="pill-button" data-action="edit">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pencil"></use></svg>
-            <span>Edit</span>
+            <span data-i18n="edit"></span>
           </button>
           <button class="pill-button danger" data-action="delete">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trash"></use></svg>
-            <span>Delete</span>
+            <span data-i18n="delete"></span>
           </button>
         </div>
       </div>
@@ -171,14 +182,14 @@
   <template id="actionConfirmTemplate">
     <section class="sheet confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDescription">
       <div class="grabber"></div>
-      <button class="icon-button close-button" data-action="cancel-confirmation" aria-label="Close confirmation">
+      <button class="icon-button close-button" data-action="cancel-confirmation" data-i18n-aria-label="closeConfirmation">
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
       </button>
       <h1 class="confirm-title" id="confirmTitle" data-confirm-heading></h1>
       <p class="confirm-message" id="confirmDescription"><span data-confirm-prefix></span><strong data-confirm-title></strong><span data-confirm-suffix></span></p>
       <p class="confirm-warning" data-confirm-warning></p>
       <div class="confirm-actions">
-        <button class="pill-button" type="button" data-action="cancel-confirmation">Cancel</button>
+        <button class="pill-button" type="button" data-action="cancel-confirmation" data-i18n="cancel"></button>
         <button class="pill-button primary" type="button" data-confirm-action>
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg>
           <span></span>
@@ -188,6 +199,7 @@
   </template>
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

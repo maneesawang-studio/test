@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="themeColor" content="#FFFFFF">
+  <title>Deadline — Settings</title>
+  <script>
+    (() => {
+      const savedTheme = localStorage.getItem('deadline-theme');
+      const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const theme = savedTheme || preferredTheme;
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('#themeColor')?.setAttribute('content', theme === 'dark' ? '#040404' : '#FFFFFF');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-title-en="Deadline — Settings" data-title-th="Deadline — ตั้งค่า">
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  </svg>
+
+  <main class="app">
+    <section class="settings-view" data-i18n-aria-label="settings" id="settingsView">
+      <header class="settings-heading">
+        <button class="icon-button" id="settingsBack" data-i18n-aria-label="back">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-left"></use></svg>
+        </button>
+        <h1 id="settingsTitle" data-i18n="settings"></h1>
+        <span class="settings-heading-spacer" aria-hidden="true"></span>
+      </header>
+
+      <div class="settings-section" id="settingsList">
+        <button class="settings-row" type="button" data-settings-row="appearance">
+          <strong data-i18n="appearance"></strong>
+          <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+        </button>
+        <button class="settings-row" type="button" data-settings-row="language">
+          <strong data-i18n="language"></strong>
+          <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+        </button>
+      </div>
+
+      <div class="settings-section" id="appearanceView" hidden>
+        <div class="theme-options-list" role="group" aria-label="Appearance" data-i18n-aria-label="appearance">
+          <button class="settings-row" type="button" data-theme-option="light">
+            <strong data-i18n="light"></strong>
+          </button>
+          <button class="settings-row" type="button" data-theme-option="dark">
+            <strong data-i18n="dark"></strong>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section" id="languageView" hidden>
+        <button class="settings-row" type="button" data-language="en">
+          <strong data-i18n="english"></strong>
+        </button>
+        <button class="settings-row" type="button" data-language="th">
+          <strong data-i18n="thai"></strong>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script>
+    const applyTheme = theme => {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('themeColor').setAttribute('content', theme === 'dark' ? '#040404' : '#FFFFFF');
+      localStorage.setItem('deadline-theme', theme);
+      document.querySelectorAll('[data-theme-option]').forEach(button => {
+        const active = button.dataset.themeOption === theme;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    document.getElementById('settingsBack').addEventListener('click', () => {
+    if (document.getElementById('settingsList').hidden === false) {
+        window.location.href = 'index.html';
+        return;
+      }
+      showSettingsList();
+    });
+
+    document.querySelector('[data-settings-row="appearance"]').addEventListener('click', () => {
+      showSettingsDetail('appearance', 'settingsList', 'appearanceView');
+    });
+
+    document.querySelector('[data-settings-row="language"]').addEventListener('click', () => {
+      showSettingsDetail('language', 'settingsList', 'languageView');
+    });
+
+    function showSettingsDetail(titleKey, listId, detailId) {
+      document.getElementById('settingsTitle').textContent = window.deadlineTranslate(titleKey);
+      document.getElementById(listId).hidden = true;
+      document.getElementById(detailId).hidden = false;
+    }
+
+    function showSettingsList() {
+      document.getElementById('settingsTitle').textContent = window.deadlineTranslate('settings');
+      document.getElementById('settingsList').hidden = false;
+      document.getElementById('appearanceView').hidden = true;
+      document.getElementById('languageView').hidden = true;
+    }
+
+    document.querySelectorAll('[data-theme-option]').forEach(button => {
+      button.addEventListener('click', () => applyTheme(button.dataset.themeOption));
+    });
+
+    applyTheme(document.documentElement.dataset.theme);
+
+    document.querySelectorAll('[data-language]').forEach(button => {
+      button.addEventListener('click', () => {
+        window.setDeadlineLanguage(button.dataset.language);
+        document.querySelectorAll('[data-language]').forEach(option => {
+          const active = option === button;
+          option.classList.toggle('active', active);
+          option.setAttribute('aria-pressed', String(active));
+        });
+        const titleKey = document.getElementById('settingsList').hidden
+          ? document.getElementById('appearanceView').hidden ? 'language' : 'appearance'
+          : 'settings';
+        document.getElementById('settingsTitle').textContent = window.deadlineTranslate(titleKey);
+      });
+    });
+
+    document.querySelectorAll('[data-language]').forEach(button => {
+      const active = button.dataset.language === window.deadlineLanguage();
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  </script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 const DAY = 86400000;
 const DEMO_TODAY = '2026-12-05';
 const dateToday = new Date(DEMO_TODAY + 'T12:00:00');
+const t = (key, values) => window.deadlineTranslate(key, values);
 const seedTasks = [
   { id: 'studio-invoice', title: 'Approve Studio Invoice', subtitle: 'Release the final payment for the Northstar identity refresh', date: '2026-12-02', category: 'Finance', followUp: '2026-12-12', completed: false },
   { id: 'partner-demo', title: 'Rehearse Partner Demo', subtitle: 'Check the new onboarding flow with the Atlas partner account', date: '2026-12-05', time: '16:30', category: 'Product', completed: false },
@@ -33,6 +34,20 @@ let savedScrollY = 0;
 let sheetTouchStart = null;
 let sheetDismissTimer = null;
 
+function setTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = theme;
+  document.getElementById('themeColor').setAttribute('content', isDark ? '#040404' : '#FFFFFF');
+  const menuButton = document.getElementById('menuButton');
+  menuButton.setAttribute('aria-label', t('openSettings'));
+  menuButton.setAttribute('aria-pressed', String(isDark));
+  localStorage.setItem('deadline-theme', theme);
+}
+
+const savedTheme = localStorage.getItem('deadline-theme');
+const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+setTheme(savedTheme || preferredTheme);
+
 const taskList = document.getElementById('taskList');
 const calendarView = document.getElementById('calendarView');
 const calendarDays = document.getElementById('calendarDays');
@@ -41,6 +56,7 @@ const calendarMonthLabel = document.getElementById('calendarMonth');
 const calendarMonthSummary = document.getElementById('calendarMonthSummary');
 const calendarSelectedDateLabel = document.getElementById('calendarSelectedDate');
 const dateButton = document.getElementById('dateButton');
+const filters = document.querySelector('.filters');
 const taskCardTemplate = document.getElementById('taskCardTemplate');
 const detailSheetTemplate = document.getElementById('detailSheetTemplate');
 const actionConfirmTemplate = document.getElementById('actionConfirmTemplate');
@@ -51,7 +67,8 @@ const formTitle = document.getElementById('formTitle');
 const toast = document.getElementById('toast');
 
 function dateLabel(date, options) {
-  return new Intl.DateTimeFormat('en-GB', options).format(new Date(date + 'T12:00:00'));
+  const locale = window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-GB';
+  return new Intl.DateTimeFormat(locale, options).format(new Date(date + 'T12:00:00'));
 }
 
 function dateKey(date) {
@@ -71,13 +88,13 @@ function saveTasks() {
     localStorage.setItem('deadline-tasks', JSON.stringify(tasks));
   } catch (error) {
     console.error('Could not save deadlines:', error);
-    showToast('Could not save changes');
+    showToast(t('couldNotSave'));
   }
 }
 
 function metadataParts(task) {
   return [
-    task.date ? 'Due ' + dateLabel(task.date, { day: '2-digit', month: 'short', year: 'numeric' }) : '',
+    task.date ? t('due') + ' ' + dateLabel(task.date, { day: '2-digit', month: 'short', year: 'numeric' }) : '',
     task.time || '',
     task.category || ''
   ].filter(Boolean);
@@ -104,7 +121,7 @@ function renderIndicator(card, task) {
   if (task.completed) {
     card.classList.add('completed');
     label.remove();
-    value.textContent = 'COMPLETED';
+    value.textContent = t('completed').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
     return;
   }
 
@@ -113,7 +130,7 @@ function renderIndicator(card, task) {
   if (delta < 0) {
     card.classList.add('overdue');
     const days = String(Math.abs(delta)).padStart(2, '0');
-    label.textContent = 'OVERDUE BY ' + days + ' DAYS';
+    label.textContent = t('overdueBy', { days });
     value.textContent = '-' + days;
     indicator.append(label, value);
     return;
@@ -121,11 +138,11 @@ function renderIndicator(card, task) {
 
   if (delta === 0) {
     card.classList.add('today');
-    label.textContent = 'DUE TODAY';
-    value.textContent = 'TODAY';
+    label.textContent = t('dueToday');
+    value.textContent = t('today').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
   } else {
     value.textContent = String(delta).padStart(2, '0');
-    label.textContent = delta === 1 ? 'DAY LEFT' : 'DAYS LEFT';
+    label.textContent = t(delta === 1 ? 'dayLeft' : 'daysLeft');
   }
   indicator.append(value, label);
 }
@@ -134,7 +151,9 @@ function renderTaskCard(task) {
   const card = taskCardTemplate.content.firstElementChild.cloneNode(true);
   card.dataset.task = task.id;
   card.setAttribute('aria-label', task.title);
-  card.querySelector('.task-menu').dataset.menu = task.id;
+  const taskMenu = card.querySelector('.task-menu');
+  taskMenu.dataset.menu = task.id;
+  taskMenu.setAttribute('aria-label', t('taskOptions'));
   renderIndicator(card, task);
 
   card.querySelector('.task-title').textContent = task.title;
@@ -155,7 +174,7 @@ function render() {
   if (!filtered.length) {
     const emptyState = document.createElement('div');
     emptyState.className = 'empty-state';
-    emptyState.textContent = 'No deadlines found.';
+    emptyState.textContent = t('noDeadlinesFound');
     taskList.replaceChildren(emptyState);
   } else {
     const cards = document.createDocumentFragment();
@@ -167,10 +186,11 @@ function render() {
 }
 
 function renderCalendar() {
-  calendarMonthLabel.textContent = calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const locale = window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US';
+  calendarMonthLabel.textContent = calendarMonth.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   const monthPrefix = dateKey(calendarMonth).slice(0, 7);
   const monthTaskCount = tasks.filter(task => task.date && task.date.startsWith(monthPrefix)).length;
-  calendarMonthSummary.textContent = monthTaskCount + (monthTaskCount === 1 ? ' deadline' : ' deadlines') + ' this month';
+  calendarMonthSummary.textContent = monthTaskCount + ' ' + t(monthTaskCount === 1 ? 'deadline' : 'deadlines') + ' ' + t('thisMonth');
 
   const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
   const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
@@ -202,13 +222,13 @@ function renderCalendar() {
     if (key === dateKey(dateToday)) button.classList.add('is-today');
     button.dataset.date = key;
     button.setAttribute('aria-pressed', String(key === selectedCalendarDate));
-    const spokenDate = date.toLocaleDateString('en-US', {
+    const spokenDate = date.toLocaleDateString(locale, {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
       year: 'numeric'
     });
-    button.setAttribute('aria-label', spokenDate + ', ' + dayTasks.length + (dayTasks.length === 1 ? ' deadline' : ' deadlines'));
+    button.setAttribute('aria-label', spokenDate + ', ' + dayTasks.length + ' ' + t(dayTasks.length === 1 ? 'deadline' : 'deadlines'));
 
     const number = document.createElement('span');
     number.className = 'calendar-day-number';
@@ -231,18 +251,29 @@ function renderCalendar() {
         markers.append(more);
       }
       button.append(markers);
+
+      const events = document.createElement('span');
+      events.className = 'calendar-events';
+      events.setAttribute('aria-hidden', 'true');
+      dayTasks.slice(0, 2).forEach(task => {
+        const event = document.createElement('span');
+        event.className = 'calendar-event' + (task.completed ? ' completed' : '');
+        event.textContent = task.title;
+        events.append(event);
+      });
+      button.append(events);
     }
     cells.append(button);
   }
   calendarDays.replaceChildren(cells);
 
   calendarSelectedDateLabel.textContent = new Date(selectedCalendarDate + 'T12:00:00')
-    .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    .toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const selectedTasks = deadlinesByDate.get(selectedCalendarDate) || [];
   if (!selectedTasks.length) {
     const emptyState = document.createElement('div');
     emptyState.className = 'empty-state';
-    emptyState.textContent = 'No deadlines on this date.';
+    emptyState.textContent = t('noDeadlinesOnDate');
     calendarTasks.replaceChildren(emptyState);
     return;
   }
@@ -279,8 +310,9 @@ function unlockPageScroll() {
 function setCalendarView(isOpen) {
   taskList.hidden = isOpen;
   calendarView.hidden = !isOpen;
+  filters.hidden = isOpen;
   dateButton.setAttribute('aria-pressed', String(isOpen));
-  dateButton.setAttribute('aria-label', isOpen ? 'Show deadline list' : 'Show monthly calendar');
+  dateButton.setAttribute('aria-label', t(isOpen ? 'showDeadlineList' : 'showMonthlyCalendar'));
   dateButton.querySelector('use').setAttribute('href', isOpen ? '#icon-list' : '#icon-calendar');
   if (isOpen) renderCalendar();
 }
@@ -384,7 +416,7 @@ function handleSheetTouchCancel() {
 function openForm(task) {
   taskForm.reset();
   editTaskId = task ? task.id : null;
-  formTitle.textContent = task ? 'Edit Deadline' : 'New Deadline';
+  formTitle.textContent = t(task ? 'editDeadline' : 'newDeadline');
   taskForm.elements.title.value = task ? task.title : '';
   taskForm.elements.subtitle.value = task ? task.subtitle || '' : '';
   taskForm.elements.date.value = task ? task.date : DEMO_TODAY;
@@ -420,27 +452,31 @@ function openDetails(task) {
 
   const delta = dayDifference(task.date);
   const status = task.completed
-    ? 'COMPLETED'
+    ? t('completed').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US')
     : delta < 0
-      ? 'OVERDUE BY ' + String(Math.abs(delta)).padStart(2, '0') + ' DAYS'
+      ? t('overdueBy', { days: String(Math.abs(delta)).padStart(2, '0') })
       : delta === 0
-        ? 'DUE TODAY'
-        : delta === 1 ? 'DAY LEFT' : 'DAYS LEFT';
+        ? t('dueToday')
+        : t(delta === 1 ? 'dayLeft' : 'daysLeft');
 
   const timing = sheet.querySelector('.detail-timing');
   const statusElement = timing.querySelector('.detail-status');
   const count = timing.querySelector('.detail-count');
   const primaryAction = sheet.querySelector('.pill-button.primary');
+  sheet.querySelector('.close-button').setAttribute('aria-label', t('close'));
+  sheet.querySelector('#detailActions').setAttribute('aria-label', t('deadlineActions'));
+  sheet.querySelector('[data-action="edit"] span').textContent = t('edit');
+  sheet.querySelector('[data-action="delete"] span').textContent = t('delete');
   statusElement.textContent = status;
   statusElement.hidden = task.completed;
   count.hidden = false;
   if (task.completed) {
     timing.classList.add('is-completed');
-    count.textContent = 'COMPLETED';
+    count.textContent = t('completed').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
   } else {
     timing.classList.toggle('is-urgent', delta <= 3);
     timing.classList.toggle('is-count-first', delta >= 0);
-    count.textContent = delta < 0 ? '-' + String(Math.abs(delta)).padStart(2, '0') : delta === 0 ? 'TODAY' : String(delta).padStart(2, '0');
+    count.textContent = delta < 0 ? '-' + String(Math.abs(delta)).padStart(2, '0') : delta === 0 ? t('today').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US') : String(delta).padStart(2, '0');
   }
 
   sheet.querySelector('.detail-title').textContent = task.title;
@@ -449,14 +485,14 @@ function openDetails(task) {
   description.hidden = !task.subtitle;
 
   const rows = sheet.querySelector('.detail-rows');
-  appendDetailRow(rows, 'DUE DATE', dateLabel(task.date, { day: '2-digit', month: 'short', year: 'numeric' }));
-  if (task.category) appendDetailRow(rows, 'CATEGORY', task.category);
-  if (task.time) appendDetailRow(rows, 'DUE TIME', task.time);
-  if (task.followUp) appendDetailRow(rows, 'FOLLOW-UP DATE', dateLabel(task.followUp, { day: '2-digit', month: 'short', year: 'numeric' }));
+  appendDetailRow(rows, t('dueDateLabel'), dateLabel(task.date, { day: '2-digit', month: 'short', year: 'numeric' }));
+  if (task.category) appendDetailRow(rows, t('categoryLabel'), task.category);
+  if (task.time) appendDetailRow(rows, t('dueTimeLabel'), task.time);
+  if (task.followUp) appendDetailRow(rows, t('followUpDateLabel'), dateLabel(task.followUp, { day: '2-digit', month: 'short', year: 'numeric' }));
 
   primaryAction.dataset.action = task.completed ? 'restore' : 'complete';
   primaryAction.querySelector('[data-action-icon]').setAttribute('href', task.completed ? '#icon-rotate-ccw' : '#icon-check');
-  primaryAction.querySelector('span').textContent = task.completed ? 'Restore Deadline' : 'Mark as Completed';
+  primaryAction.querySelector('span').textContent = t(task.completed ? 'restoreDeadline' : 'markCompleted');
 
   openOverlay(detailOverlay);
 }
@@ -464,19 +500,21 @@ function openDetails(task) {
 function openActionConfirmation(task, action) {
   const isDelete = action === 'delete';
   const confirmation = actionConfirmTemplate.content.firstElementChild.cloneNode(true);
-  confirmation.querySelector('[data-confirm-heading]').textContent = isDelete ? 'Delete deadline?' : 'Mark as completed?';
-  confirmation.querySelector('[data-confirm-prefix]').textContent = isDelete ? 'Do you want to permanently delete ' : 'Mark ';
+  confirmation.querySelector('.close-button').setAttribute('aria-label', t('closeConfirmation'));
+  confirmation.querySelector('.confirm-actions [data-action="cancel-confirmation"]').textContent = t('cancel');
+  confirmation.querySelector('[data-confirm-heading]').textContent = t(isDelete ? 'deleteDeadlineQuestion' : 'markCompletedQuestion');
+  confirmation.querySelector('[data-confirm-prefix]').textContent = t(isDelete ? 'deletePrefix' : 'markPrefix');
   confirmation.querySelector('[data-confirm-title]').textContent = task.title;
-  confirmation.querySelector('[data-confirm-suffix]').textContent = isDelete ? '?' : ' as completed?';
+  confirmation.querySelector('[data-confirm-suffix]').textContent = isDelete ? '?' : t('completedSuffix');
   confirmation.querySelector('[data-confirm-warning]').textContent = isDelete
-    ? 'This action cannot be undone.'
-    : 'You can restore this deadline later.';
+    ? t('cannotUndo')
+    : t('canRestore');
   const confirmButton = confirmation.querySelector('[data-confirm-action]');
   confirmButton.dataset.action = isDelete ? 'confirm-delete' : 'confirm-complete';
   confirmButton.classList.toggle('confirm-delete', isDelete);
   confirmButton.classList.toggle('primary', !isDelete);
   confirmButton.querySelector('use').setAttribute('href', isDelete ? '#icon-trash' : '#icon-check');
-  confirmButton.querySelector('span').textContent = isDelete ? 'Delete' : 'Confirm';
+  confirmButton.querySelector('span').textContent = t(isDelete ? 'delete' : 'confirm');
   detailOverlay.replaceChildren(confirmation);
   confirmation.querySelector('.confirm-actions [data-action="cancel-confirmation"]').focus({ preventScroll: true });
   openOverlay(detailOverlay);
@@ -488,7 +526,7 @@ function showToast(message) {
   window.setTimeout(() => toast.classList.remove('show'), 2200);
 }
 
-document.getElementById('currentDate').textContent = dateToday.toLocaleDateString('en-US', {
+document.getElementById('currentDate').textContent = dateToday.toLocaleDateString(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US', {
   weekday: 'long',
   month: 'short',
   day: 'numeric'
@@ -512,7 +550,9 @@ document.querySelectorAll('.filter').forEach(button => button.addEventListener('
 
 document.getElementById('searchInput').addEventListener('input', render);
 document.getElementById('addButton').addEventListener('click', () => openForm());
-document.getElementById('menuButton').addEventListener('click', () => showToast('Deadline schedule'));
+document.getElementById('menuButton').addEventListener('click', () => {
+  window.location.href = 'settings.html';
+});
 dateButton.addEventListener('click', () => setCalendarView(calendarView.hidden));
 document.getElementById('calendarPrevious').addEventListener('click', () => {
   calendarMonth.setMonth(calendarMonth.getMonth() - 1);
@@ -593,7 +633,7 @@ taskForm.addEventListener('submit', event => {
   saveTasks();
   closeOverlays();
   render();
-  showToast(wasEditing ? 'Deadline updated' : 'Deadline saved');
+  showToast(t(wasEditing ? 'deadlineUpdated' : 'deadlineSaved'));
 });
 
 detailOverlay.addEventListener('click', event => {
@@ -619,7 +659,7 @@ detailOverlay.addEventListener('click', event => {
     saveTasks();
     closeOverlays();
     render();
-    showToast('Deadline deleted');
+    showToast(t('deadlineDeleted'));
     return;
   }
   if (action === 'confirm-complete' || action === 'restore') {
@@ -629,7 +669,7 @@ detailOverlay.addEventListener('click', event => {
     closeOverlays();
     selectedStatus = 'active';
     document.querySelector('[data-status="active"]').click();
-    showToast(restoring ? 'Deadline restored' : 'Deadline marked as completed');
+    showToast(t(restoring ? 'deadlineRestored' : 'deadlineMarkedCompleted'));
     return;
   }
 });
