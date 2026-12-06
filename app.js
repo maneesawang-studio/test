@@ -1,6 +1,10 @@
 const DAY = 86400000;
-const DEMO_TODAY = '2026-12-05';
-const dateToday = new Date(DEMO_TODAY + 'T12:00:00');
+let dateToday = new Date();
+const DEMO_TODAY = [
+  dateToday.getFullYear(),
+  String(dateToday.getMonth() + 1).padStart(2, '0'),
+  String(dateToday.getDate()).padStart(2, '0')
+].join('-');
 const t = (key, values) => window.deadlineTranslate(key, values);
 const seedTasks = [
   { id: 'studio-invoice', title: 'Approve Studio Invoice', subtitle: 'Release the final payment for the Northstar identity refresh', date: '2026-12-02', category: 'Finance', followUp: '2026-12-12', completed: false },
@@ -79,8 +83,36 @@ function dateKey(date) {
   ].join('-');
 }
 
-function dayDifference(date) {
-  return Math.round((new Date(date + 'T12:00:00') - dateToday) / DAY);
+function dayDifference(date, now = new Date()) {
+  const [year, month, day] = date.split('-').map(Number);
+  const targetDay = new Date(year, month - 1, day);
+  const currentDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((targetDay - currentDay) / DAY);
+}
+
+function deadlineDate(task) {
+  const [year, month, day] = task.date.split('-').map(Number);
+  if (!task.time) return new Date(year, month - 1, day, 23, 59, 59, 999);
+  const [hours, minutes] = task.time.split(':').map(Number);
+  return new Date(year, month - 1, day, hours, minutes);
+}
+
+function countdownText(milliseconds) {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const hours = String(Math.floor(seconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+  const remainingSeconds = String(seconds % 60).padStart(2, '0');
+  return hours + ':' + minutes + ':' + remainingSeconds;
+}
+
+function deadlineTiming(task, now = new Date()) {
+  const delta = dayDifference(task.date, now);
+  const remaining = deadlineDate(task).getTime() - now.getTime();
+  if (remaining <= 0) {
+    return { state: 'overdue', delta, remaining, overdueDays: Math.max(1, Math.ceil(-remaining / DAY)) };
+  }
+  if (remaining < DAY) return { state: 'countdown', delta, remaining };
+  return { state: delta === 0 ? 'today' : 'days', delta, remaining };
 }
 
 function saveTasks() {
@@ -96,53 +128,66 @@ function metadataParts(task) {
   return [
     task.date ? t('due') + ' ' + dateLabel(task.date, { day: '2-digit', month: 'short', year: 'numeric' }) : '',
     task.time || '',
-    task.category || ''
+    task.category || '',
+    task.followUp ? t('followUp') + ' ' + dateLabel(task.followUp, { day: '2-digit', month: 'short', year: 'numeric' }) : ''
   ].filter(Boolean);
 }
 
 function renderMetadata(target, task) {
   target.replaceChildren();
   metadataParts(task).forEach((value, index) => {
+    const item = document.createElement('span');
+    item.className = 'meta-item';
     if (index > 0) {
       const separator = document.createElement('span');
       separator.className = 'meta-dot';
       separator.textContent = '•';
-      target.append(separator);
+      item.append(separator);
     }
-    target.append(document.createTextNode(value));
+    item.append(document.createTextNode(value));
+    target.append(item);
   });
 }
 
-function renderIndicator(card, task) {
+function renderIndicator(card, task, now = new Date()) {
   const indicator = card.querySelector('.task-indicator');
   const label = indicator.querySelector('.indicator-label');
   const value = indicator.querySelector('.indicator-value');
 
+  card.classList.remove('completed', 'is-urgent', 'overdue', 'today');
   if (task.completed) {
     card.classList.add('completed');
-    label.remove();
+    label.hidden = true;
     value.textContent = t('completed').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
     return;
   }
 
-  const delta = dayDifference(task.date);
-  card.classList.toggle('is-urgent', delta <= 3);
-  if (delta < 0) {
+  label.hidden = false;
+  const timing = deadlineTiming(task, now);
+  card.classList.toggle('is-urgent', timing.delta <= 3);
+  if (timing.state === 'overdue') {
     card.classList.add('overdue');
-    const days = String(Math.abs(delta)).padStart(2, '0');
+    const days = String(timing.overdueDays).padStart(2, '0');
     label.textContent = t('overdueBy', { days });
     value.textContent = '-' + days;
     indicator.append(label, value);
     return;
   }
 
-  if (delta === 0) {
+  if (timing.state === 'countdown') {
+    label.textContent = t('timeLeft');
+    value.textContent = countdownText(timing.remaining);
+    indicator.append(value, label);
+    return;
+  }
+
+  if (timing.state === 'today') {
     card.classList.add('today');
     label.textContent = t('dueToday');
     value.textContent = t('today').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
   } else {
-    value.textContent = String(delta).padStart(2, '0');
-    label.textContent = t(delta === 1 ? 'dayLeft' : 'daysLeft');
+    value.textContent = String(timing.delta).padStart(2, '0');
+    label.textContent = t(timing.delta === 1 ? 'dayLeft' : 'daysLeft');
   }
   indicator.append(value, label);
 }
@@ -313,7 +358,7 @@ function setCalendarView(isOpen) {
   filters.hidden = isOpen;
   dateButton.setAttribute('aria-pressed', String(isOpen));
   dateButton.setAttribute('aria-label', t(isOpen ? 'showDeadlineList' : 'showMonthlyCalendar'));
-  dateButton.querySelector('use').setAttribute('href', isOpen ? '#icon-list' : '#icon-calendar');
+  dateButton.querySelector('use').setAttribute('href', 'icons/icons.svg#' + (isOpen ? 'icon-list' : 'icon-calendar'));
   if (isOpen) renderCalendar();
 }
 
@@ -419,7 +464,7 @@ function openForm(task) {
   formTitle.textContent = t(task ? 'editDeadline' : 'newDeadline');
   taskForm.elements.title.value = task ? task.title : '';
   taskForm.elements.subtitle.value = task ? task.subtitle || '' : '';
-  taskForm.elements.date.value = task ? task.date : DEMO_TODAY;
+  taskForm.elements.date.value = task ? task.date : dateKey(new Date());
   taskForm.elements.followUp.value = task ? task.followUp || '' : '';
   taskForm.elements.time.value = task ? task.time || '' : '';
   taskForm.elements.category.value = task ? task.category || '' : '';
@@ -445,39 +490,51 @@ function appendDetailRow(container, label, value) {
   container.append(row);
 }
 
-function openDetails(task) {
-  selectedTaskId = task.id;
-  const sheet = detailSheetTemplate.content.firstElementChild.cloneNode(true);
-  detailOverlay.replaceChildren(sheet);
-
-  const delta = dayDifference(task.date);
-  const status = task.completed
-    ? t('completed').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US')
-    : delta < 0
-      ? t('overdueBy', { days: String(Math.abs(delta)).padStart(2, '0') })
-      : delta === 0
-        ? t('dueToday')
-        : t(delta === 1 ? 'dayLeft' : 'daysLeft');
-
+function updateDetailTiming(sheet, task, now = new Date()) {
   const timing = sheet.querySelector('.detail-timing');
   const statusElement = timing.querySelector('.detail-status');
   const count = timing.querySelector('.detail-count');
+  timing.classList.toggle('is-completed', task.completed);
+  statusElement.hidden = task.completed;
+  count.hidden = false;
+
+  if (task.completed) {
+    statusElement.textContent = t('completed').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
+    count.textContent = t('completed').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
+    return;
+  }
+
+  const state = deadlineTiming(task, now);
+  timing.classList.toggle('is-urgent', state.delta <= 3);
+  timing.classList.toggle('is-count-first', state.state !== 'overdue');
+  if (state.state === 'overdue') {
+    const days = String(state.overdueDays).padStart(2, '0');
+    statusElement.textContent = t('overdueBy', { days });
+    count.textContent = '-' + days;
+  } else if (state.state === 'countdown') {
+    statusElement.textContent = t('timeLeft');
+    count.textContent = countdownText(state.remaining);
+  } else if (state.state === 'today') {
+    statusElement.textContent = t('dueToday');
+    count.textContent = t('today').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
+  } else {
+    statusElement.textContent = t(state.delta === 1 ? 'dayLeft' : 'daysLeft');
+    count.textContent = String(state.delta).padStart(2, '0');
+  }
+}
+
+function openDetails(task) {
+  selectedTaskId = task.id;
+  const sheet = detailSheetTemplate.content.firstElementChild.cloneNode(true);
+  sheet.dataset.task = task.id;
+  detailOverlay.replaceChildren(sheet);
+
   const primaryAction = sheet.querySelector('.pill-button.primary');
   sheet.querySelector('.close-button').setAttribute('aria-label', t('close'));
   sheet.querySelector('#detailActions').setAttribute('aria-label', t('deadlineActions'));
   sheet.querySelector('[data-action="edit"] span').textContent = t('edit');
   sheet.querySelector('[data-action="delete"] span').textContent = t('delete');
-  statusElement.textContent = status;
-  statusElement.hidden = task.completed;
-  count.hidden = false;
-  if (task.completed) {
-    timing.classList.add('is-completed');
-    count.textContent = t('completed').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US');
-  } else {
-    timing.classList.toggle('is-urgent', delta <= 3);
-    timing.classList.toggle('is-count-first', delta >= 0);
-    count.textContent = delta < 0 ? '-' + String(Math.abs(delta)).padStart(2, '0') : delta === 0 ? t('today').toLocaleUpperCase(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US') : String(delta).padStart(2, '0');
-  }
+  updateDetailTiming(sheet, task);
 
   sheet.querySelector('.detail-title').textContent = task.title;
   const description = sheet.querySelector('.detail-description');
@@ -491,7 +548,7 @@ function openDetails(task) {
   if (task.followUp) appendDetailRow(rows, t('followUpDateLabel'), dateLabel(task.followUp, { day: '2-digit', month: 'short', year: 'numeric' }));
 
   primaryAction.dataset.action = task.completed ? 'restore' : 'complete';
-  primaryAction.querySelector('[data-action-icon]').setAttribute('href', task.completed ? '#icon-rotate-ccw' : '#icon-check');
+  primaryAction.querySelector('[data-action-icon]').setAttribute('href', 'icons/icons.svg#' + (task.completed ? 'icon-rotate-ccw' : 'icon-check'));
   primaryAction.querySelector('span').textContent = t(task.completed ? 'restoreDeadline' : 'markCompleted');
 
   openOverlay(detailOverlay);
@@ -513,7 +570,7 @@ function openActionConfirmation(task, action) {
   confirmButton.dataset.action = isDelete ? 'confirm-delete' : 'confirm-complete';
   confirmButton.classList.toggle('confirm-delete', isDelete);
   confirmButton.classList.toggle('primary', !isDelete);
-  confirmButton.querySelector('use').setAttribute('href', isDelete ? '#icon-trash' : '#icon-check');
+  confirmButton.querySelector('use').setAttribute('href', 'icons/icons.svg#' + (isDelete ? 'icon-trash' : 'icon-check'));
   confirmButton.querySelector('span').textContent = t(isDelete ? 'delete' : 'confirm');
   detailOverlay.replaceChildren(confirmation);
   confirmation.querySelector('.confirm-actions [data-action="cancel-confirmation"]').focus({ preventScroll: true });
@@ -531,6 +588,32 @@ document.getElementById('currentDate').textContent = dateToday.toLocaleDateStrin
   month: 'short',
   day: 'numeric'
 });
+
+function updateCountdowns() {
+  const now = new Date();
+  document.querySelectorAll('.task-card[data-task]').forEach(card => {
+    const task = tasks.find(item => item.id === card.dataset.task);
+    if (task) renderIndicator(card, task, now);
+  });
+
+  const detailSheet = detailOverlay.querySelector('.detail-sheet[data-task]');
+  if (detailSheet) {
+    const task = tasks.find(item => item.id === detailSheet.dataset.task);
+    if (task) updateDetailTiming(detailSheet, task, now);
+  }
+
+  if (dateKey(dateToday) !== dateKey(now)) {
+    const previousDate = dateKey(dateToday);
+    dateToday = now;
+    document.getElementById('currentDate').textContent = dateToday.toLocaleDateString(window.deadlineLanguage() === 'th' ? 'th-TH' : 'en-US', {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric'
+    });
+    if (selectedCalendarDate === previousDate) selectedCalendarDate = dateKey(dateToday);
+    if (!calendarView.hidden) renderCalendar();
+  }
+}
 
 document.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
   selectedStatus = button.dataset.status;
@@ -675,3 +758,4 @@ detailOverlay.addEventListener('click', event => {
 });
 
 render();
+window.setInterval(updateCountdowns, 1000);
