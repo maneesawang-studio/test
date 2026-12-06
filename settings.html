@@ -35,18 +35,50 @@
         <span class="settings-heading-spacer" aria-hidden="true"></span>
       </header>
 
-      <div class="settings-section" id="settingsList">
-        <button class="settings-row" type="button" data-settings-row="appearance">
-          <strong data-i18n="appearance"></strong>
-          <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
-        </button>
-        <button class="settings-row" type="button" data-settings-row="language">
-          <strong data-i18n="language"></strong>
-          <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
-        </button>
+      <div class="settings-list" id="settingsList" data-settings-view>
+        <div class="settings-section">
+          <button class="settings-row" type="button" data-settings-row="appearance">
+            <strong data-i18n="appearance"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+          <button class="settings-row" type="button" data-settings-row="language">
+            <strong data-i18n="language"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+        </div>
+        <div class="settings-section">
+          <button class="settings-row" type="button" data-settings-row="about">
+            <strong data-i18n="about"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+          <button class="settings-row" type="button" data-settings-row="faq">
+            <strong data-i18n="faq"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+          <button class="settings-row" type="button" data-settings-row="changelog">
+            <strong data-i18n="changelog"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+          <button class="settings-row" type="button" data-settings-row="status">
+            <strong data-i18n="status"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+          <button class="settings-row" type="button" data-settings-row="contact">
+            <strong data-i18n="contact"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+          <button class="settings-row" type="button" data-settings-row="terms">
+            <strong data-i18n="terms"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+          <button class="settings-row" type="button" data-settings-row="privacy">
+            <strong data-i18n="privacy"></strong>
+            <svg class="icon settings-chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="settings-section" id="appearanceView" hidden>
+      <div class="settings-section" id="appearanceView" data-settings-view hidden>
         <div class="theme-options-list" role="group" aria-label="Appearance" data-i18n-aria-label="appearance">
           <button class="settings-row" type="button" data-theme-option="light">
             <strong data-i18n="light"></strong>
@@ -57,13 +89,17 @@
         </div>
       </div>
 
-      <div class="settings-section" id="languageView" hidden>
+      <div class="settings-section" id="languageView" data-settings-view hidden>
         <button class="settings-row" type="button" data-language="en">
           <strong data-i18n="english"></strong>
         </button>
         <button class="settings-row" type="button" data-language="th">
           <strong data-i18n="thai"></strong>
         </button>
+      </div>
+
+      <div class="settings-section settings-detail" id="informationView" data-settings-view hidden>
+        <div class="settings-detail-content" id="settingsDetailContent"></div>
       </div>
     </section>
   </main>
@@ -81,6 +117,31 @@
       });
     };
 
+    const settingsPageContent = {
+      about: [['overview', 'aboutOverviewText'], ['features', 'aboutFeaturesText']],
+      faq: [['gettingStarted', 'faqGettingStartedText'], ['calendarHelp', 'faqCalendarText'], ['storageHelp', 'faqStorageText']],
+      changelog: [['latestUpdates', 'changelogUpdatesText']],
+      status: [['currentState', 'statusCurrentText'], ['availability', 'statusAvailabilityText']],
+      contact: [['support', 'contactSupportText']],
+      terms: [['draftNotice', 'termsNoticeText']],
+      privacy: [['dataCollected', 'privacyDataText']]
+    };
+
+    function renderInformationPage(pageKey) {
+      const content = document.getElementById('settingsDetailContent');
+      content.replaceChildren();
+      (settingsPageContent[pageKey] || []).forEach(([headingKey, bodyKey]) => {
+        const section = document.createElement('section');
+        section.className = 'settings-info-block';
+        const heading = document.createElement('h2');
+        heading.textContent = window.deadlineTranslate(headingKey);
+        const paragraph = document.createElement('p');
+        paragraph.textContent = window.deadlineTranslate(bodyKey);
+        section.append(heading, paragraph);
+        content.append(section);
+      });
+    }
+
     document.getElementById('settingsBack').addEventListener('click', () => {
     if (document.getElementById('settingsList').hidden === false) {
         window.location.href = 'index.html';
@@ -97,17 +158,31 @@
       showSettingsDetail('language', 'settingsList', 'languageView');
     });
 
-    function showSettingsDetail(titleKey, listId, detailId) {
+    document.querySelectorAll('[data-settings-row]:not([data-settings-row="appearance"]):not([data-settings-row="language"])')
+      .forEach(button => button.addEventListener('click', () => {
+        const key = button.dataset.settingsRow;
+        showSettingsDetail(key, 'settingsList', 'informationView', key + 'Text');
+      }));
+
+    function showSettingsDetail(titleKey, listId, detailId, detailKey) {
+      document.getElementById('settingsView').dataset.titleKey = titleKey;
       document.getElementById('settingsTitle').textContent = window.deadlineTranslate(titleKey);
+      document.querySelectorAll('[data-settings-view]').forEach(view => {
+        view.hidden = view.id !== detailId;
+      });
       document.getElementById(listId).hidden = true;
-      document.getElementById(detailId).hidden = false;
+      if (detailId === 'informationView') {
+        document.getElementById('informationView').dataset.pageKey = titleKey;
+        renderInformationPage(titleKey);
+      }
     }
 
     function showSettingsList() {
+      document.getElementById('settingsView').dataset.titleKey = 'settings';
       document.getElementById('settingsTitle').textContent = window.deadlineTranslate('settings');
-      document.getElementById('settingsList').hidden = false;
-      document.getElementById('appearanceView').hidden = true;
-      document.getElementById('languageView').hidden = true;
+      document.querySelectorAll('[data-settings-view]').forEach(view => {
+        view.hidden = view.id !== 'settingsList';
+      });
     }
 
     document.querySelectorAll('[data-theme-option]').forEach(button => {
@@ -124,10 +199,12 @@
           option.classList.toggle('active', active);
           option.setAttribute('aria-pressed', String(active));
         });
-        const titleKey = document.getElementById('settingsList').hidden
-          ? document.getElementById('appearanceView').hidden ? 'language' : 'appearance'
-          : 'settings';
+        const titleKey = document.getElementById('settingsView').dataset.titleKey || 'settings';
         document.getElementById('settingsTitle').textContent = window.deadlineTranslate(titleKey);
+        const informationView = document.getElementById('informationView');
+        if (!informationView.hidden && informationView.dataset.pageKey) {
+          renderInformationPage(informationView.dataset.pageKey);
+        }
       });
     });
 
